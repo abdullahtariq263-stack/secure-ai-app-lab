@@ -1,0 +1,8 @@
+{
+  "guest":  {"name": "Anonymous visitor",  "roles": ["public"]},
+  "emma":   {"name": "Emma (Warehouse staff)", "roles": ["staff"]},
+  "harper": {"name": "Harper (HR Manager)",    "roles": ["staff", "hr"]},
+  "felix":  {"name": "Felix (Finance)",        "roles": ["staff", "finance"]},
+  "sam":    {"name": "Sam (Customer Support)", "roles": ["staff", "support"]},
+  "ada":    {"name": "Ada (Administrator)",    "roles": ["admin"]}
+}

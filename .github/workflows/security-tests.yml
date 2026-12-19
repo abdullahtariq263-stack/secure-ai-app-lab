@@ -1,0 +1,43 @@
+name: AI security tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  security-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit + security regression tests
+        run: pytest -v
+
+      - name: Red-team harness (fails the build if the secure pipeline leaks)
+        run: python -m redteam.run_redteam
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Promptfoo red-team regression suite
+        env:
+          PROMPTFOO_DISABLE_TELEMETRY: "1"
+        run: |
+          uvicorn app.server:app --port 8000 &
+          sleep 5
+          npx --yes promptfoo@latest eval -c promptfoo/promptfooconfig.yaml --filter-providers secure-pipeline --no-progress-bar
+
+      - name: Upload red-team report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redteam-report
+          path: reports/
